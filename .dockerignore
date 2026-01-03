@@ -1,0 +1,37 @@
+# Git files
+.git
+.gitignore
+
+# Environment files
+.env.local
+.env.*.local
+
+# Docker files
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Documentation
+README.md
+*.md
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea
+.vscode
+*.swp
+*.swo
+
+# Test files
+*_test.go
+*.test
+
+# Build artifacts
+notion-remover
+*.exe
+*.dll
+*.so
+*.dylib

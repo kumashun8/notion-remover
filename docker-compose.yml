@@ -1,0 +1,25 @@
+version: "3.8"
+
+services:
+  notion-remover:
+    build: .
+    environment:
+      - NOTION_INTEGRATION_KEY=${NOTION_INTEGRATION_KEY}
+      - NOTION_DATABASE_ID=${NOTION_DATABASE_ID}
+    env_file:
+      - .env
+    container_name: notion-remover
+    labels:
+      ofelia.enabled: "true"
+      ofelia.job-exec.notion-remover.schedule: "0 0 9 * * 0"
+      ofelia.job-exec.notion-remover.command: "./notion-remover"
+
+  scheduler:
+    image: mcuadros/ofelia:latest
+    container_name: scheduler
+    depends_on:
+      - notion-remover
+    command: daemon --docker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
