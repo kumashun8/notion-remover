@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: notion-remover
+spec:
+  schedule: "*/5 * * * *" # Every 5 minutes for testing; change to "0 0 9 * * 0" for every Sunday at 9 AM
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: notion-remover
+              image: notion-remover:v1.1.0
+              imagePullPolicy: Never
+              env:
+                - name: NOTION_INTEGRATION_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: notion-secrets
+                      key: NOTION_INTEGRATION_KEY
+                - name: NOTION_DATABASE_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: notion-secrets
+                      key: NOTION_DATABASE_ID
+                - name: DELETE_ALL
+                  value: "true"
+          restartPolicy: OnFailure

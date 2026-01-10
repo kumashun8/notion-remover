@@ -16,27 +16,43 @@ import (
 func getCompletedTasks() []string {
 	url := fmt.Sprintf("https://api.notion.com/v1/databases/%s/query", os.Getenv("NOTION_DATABASE_ID"))
 
-	// Calculate the date one week ago
-	oneWeekAgo := time.Now().AddDate(0, 0, -7).Format("2006-01-02T15:04:05.000Z")
+	deleteAll := os.Getenv("DELETE_ALL") == "true"
 
-	// Filter for completed tasks that haven't been edited in over a week
-	filter := map[string]interface{}{
-		"filter": map[string]interface{}{
-			"and": []interface{}{
-				map[string]interface{}{
-					"property": "ステータス",
-					"status": map[string]interface{}{
-						"equals": "完了",
-					},
+	var filter map[string]interface{}
+
+	if deleteAll {
+		// Delete all completed tasks regardless of edit time
+		filter = map[string]interface{}{
+			"filter": map[string]interface{}{
+				"property": "ステータス",
+				"status": map[string]interface{}{
+					"equals": "完了",
 				},
-				map[string]interface{}{
-					"timestamp": "last_edited_time",
-					"last_edited_time": map[string]interface{}{
-						"before": oneWeekAgo,
+			},
+		}
+	} else {
+		// Calculate the date one week ago
+		oneWeekAgo := time.Now().AddDate(0, 0, -7).Format("2006-01-02T15:04:05.000Z")
+
+		// Filter for completed tasks that haven't been edited in over a week
+		filter = map[string]interface{}{
+			"filter": map[string]interface{}{
+				"and": []interface{}{
+					map[string]interface{}{
+						"property": "ステータス",
+						"status": map[string]interface{}{
+							"equals": "完了",
+						},
+					},
+					map[string]interface{}{
+						"timestamp": "last_edited_time",
+						"last_edited_time": map[string]interface{}{
+							"before": oneWeekAgo,
+						},
 					},
 				},
 			},
-		},
+		}
 	}
 
 	jsonData, err := json.Marshal(filter)
@@ -81,8 +97,13 @@ func getCompletedTasks() []string {
 		log.Fatal("Could not parse results")
 	}
 
-	fmt.Printf("\n1週間以内に完了した数: %d\n", len(results))
-	fmt.Printf("基準日時: %s\n", oneWeekAgo)
+	if deleteAll {
+		fmt.Printf("\n完了タスク数: %d (全件削除モード)\n", len(results))
+	} else {
+		oneWeekAgo := time.Now().AddDate(0, 0, -7).Format("2006-01-02T15:04:05.000Z")
+		fmt.Printf("\n1週間以上前に完了したタスク数: %d\n", len(results))
+		fmt.Printf("基準日時: %s\n", oneWeekAgo)
+	}
 	fmt.Println("==================================================")
 
 	var pageIDs []string

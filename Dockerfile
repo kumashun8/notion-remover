@@ -29,5 +29,5 @@ WORKDIR /root/
 # Copy the binary from builder
 COPY --from=builder /app/notion-remover .
 
-# Keep container running for scheduled execution
-CMD ["tail", "-f", "/dev/null"]
+# Run the application
+CMD ["./notion-remover"]
